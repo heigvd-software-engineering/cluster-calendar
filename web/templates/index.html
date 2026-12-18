@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cluster calendar</title>
+    <link rel="icon" href="/static/favicon.ico">
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+    <div id="logo" role="img" aria-label="HEIG-VD">
+        {{- if $.PlayLogo}}
+        <img src="/static/heig-vd-logo.gif" alt="">
+        {{- end}}
+        {{- /* Same logo, still. Inserted in the page, as an <img> cannot be animated on hover */}}
+        {{template "logo.svg"}}
+    </div>
+    <h1>Cluster calendar</h1>
+    <button class="primary" data-book>Book a server</button>
+    <p>{{(index .Days 0).Format "2 January"}} – {{.LastDay.Format "2 January 2006"}}</p>
+    <nav aria-label="Weeks">
+        <a href="/?week={{.PreviousWeek}}" aria-label="Previous week">‹</a>
+        <a href="/?week=today">Today</a>
+        <a href="/?week={{.NextWeek}}" aria-label="Next week">›</a>
+    </nav>
+</header>
+
+<main id="calendar" data-today="{{.Today}}" data-hour="{{.Now.Format "15:00"}}">
+    <div class="row days">
+        <div class="server"></div>
+        <div class="lane">
+            {{- range .Days}}
+            {{- $day := .Format "2006-01-02"}}
+            <div class="day{{if eq $day $.Today}} today{{end}}"><span>{{.Format "Mon"}}</span> <b>{{.Day}}</b></div>
+            {{- end}}
+        </div>
+    </div>
+    {{- range .Rows}}
+    {{- $server := .Server}}
+    <section class="row" aria-label="{{.Server}}">
+        <div class="server">
+            <h2>{{.Server}}</h2>
+            {{- with .Active}}
+            <p class="status out">Out, used by {{.Username}}</p>
+            {{- if .ExpectedEnd}}
+            <p {{if $.IsLate .}}class="late"{{end}}>Expected back {{(local .ExpectedEnd).Format "2 Jan"}}</p>
+            {{- end}}
+            {{- else}}
+            <p class="status">In the cluster</p>
+            {{- end}}
+        </div>
+        <div class="lane">
+            {{- range $.Days}}
+            {{- $day := .Format "2006-01-02"}}
+            {{- $weekend := or (eq .Weekday 0) (eq .Weekday 6)}}
+            {{- if lt $day $.Today}}
+            <div class="cell{{if $weekend}} weekend{{end}}"></div>
+            {{- else}}
+            {{- /* Not in the tab order: "Book a server" does the same from the keyboard */}}
+            <button class="cell{{if $weekend}} weekend{{end}}" tabindex="-1" data-book data-server="{{$server}}" data-day="{{$day}}" aria-label="Book {{$server}} from {{.Format "2 January"}}"></button>
+            {{- end}}
+            {{- end}}
+
+            {{- if ge $.NowPosition 0.0}}
+            <i class="now" style="left: {{$.NowPosition}}%"></i>
+            {{- end}}
+
+            {{- range .Bars}}
+            {{- $start := (local .StartsAt).Format "Mon 2 Jan, 15:04"}}
+            <button class="bar {{.State}}{{if .NameOnHatch}} name-on-hatch{{end}}" popovertarget="booking-{{.ID}}" style="left: {{.Left}}%; width: {{.Width}}%; --certain: {{.CertainUntil}}%; --late: {{.LateUntil}}%" aria-label="{{.Username}}, {{.State}}, from {{$start}}">
+                <span>
+                    <b>{{.Username}}</b>
+                    <small>
+                    {{- if eq .State "active"}}Since {{$start}}
+                    {{- else if eq .State "waiting"}}Waiting for the server
+                    {{- else if eq .State "planned"}}From {{$start}}
+                    {{- else}}Done {{(local .EndedAt).Format "2 Jan"}}{{end -}}
+                    </small>
+                </span>
+            </button>
+            {{- end}}
+        </div>
+
+        {{- range .Bars}}
+        <article popover id="booking-{{.ID}}" aria-label="Booking of {{.Username}}">
+            <h3>{{.Username}} <span>{{.Server}}</span></h3>
+            <p>{{.Purpose}}</p>
+            <dl>
+                <dt>From</dt><dd>{{(local .StartsAt).Format "Mon 2 January 2006, 15:04"}}</dd>
+                {{- if .ExpectedEnd}}
+                <dt>Expected end</dt><dd>{{(local .ExpectedEnd).Format "Mon 2 January 2006"}}</dd>
+                {{- end}}
+                <dt>Ended</dt><dd>{{if .EndedAt}}{{(local .EndedAt).Format "Mon 2 January 2006, 15:04"}}{{else}}Not yet{{end}}</dd>
+                <dt>Image</dt><dd>{{.Image}}</dd>
+            </dl>
+            {{- if eq .State "active"}}
+            <button class="primary" data-method="POST" data-url="/bookings/{{.ID}}/done">Mark as done</button>
+            {{- else if ne .State "done"}}
+            <button data-method="DELETE" data-url="/bookings/{{.ID}}">Cancel booking</button>
+            {{- end}}
+            <p class="error" role="alert"></p>
+        </article>
+        {{- end}}
+    </section>
+    {{- end}}
+</main>
+
+{{template "booking-form.html" .}}
+</body>
+</html>

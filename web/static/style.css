@@ -1,0 +1,548 @@
+@font-face {
+    font-family: "Figtree";
+    src: url("figtree.woff2") format("woff2");
+    font-weight: 300 900;
+}
+
+/* Inspired by heig-vd.ch: white on light grey, black, square corners, red for what matters now */
+:root {
+    --white: #ffffff;
+    --grey: #f6f6f6;
+    --weekend: #f0f0f2;
+    --line: #e4e5e8;
+    --muted: #5d6470;
+    --text: #1e2939;
+    --black: #101010;
+    --red: #e1251b;
+    --red-hover: #c41d14;
+    --red-dark: #960f0a;
+    --red-light: #f9d3d0;
+    --green: #1f8a55;
+    --days: 14; /* daysShown in calendar.go */
+    --server-width: 232px;
+    --day-width: 76px;
+    --gutter: clamp(16px, 4vw, 56px);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--grey);
+    color: var(--text);
+    font: 15px/1.45 "Figtree", system-ui, sans-serif;
+}
+
+h1, h2, h3, p, dl, dd {
+    margin: 0;
+}
+
+/* Controls */
+
+button, input, select, nav a {
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    background: var(--white);
+    color: inherit;
+    font: inherit;
+}
+
+button, select, nav a {
+    cursor: pointer;
+}
+
+button:hover, nav a:hover {
+    background: var(--line);
+}
+
+.primary {
+    border-color: var(--red);
+    background: var(--red);
+    color: var(--white);
+    font-weight: 500;
+}
+
+.primary:hover {
+    border-color: var(--red-hover);
+    background: var(--red-hover);
+}
+
+:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 2px;
+}
+
+/* Page header */
+
+header {
+    display: grid;
+    grid-template: 52px 52px / auto 1fr auto;
+    align-items: center;
+    background: var(--white);
+}
+
+#logo {
+    position: relative;
+    grid-row: span 2;
+    width: 104px;
+    height: 104px;
+}
+
+#logo img, #logo > svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+#logo > img + svg {
+    visibility: hidden;
+}
+
+#logo:hover > svg {
+    visibility: visible;
+}
+
+/* The I starts as an H, as in the original animation */
+#logo:hover .i {
+    transform-origin: 75.5px 142.25px;
+    animation: turn 0.6s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+}
+
+#logo:hover .vd {
+    animation: slide 0.4s 0.35s cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+
+@keyframes turn {
+    from { transform: rotate(90deg); }
+}
+
+@keyframes slide {
+    from { transform: translateX(-40px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #logo:hover * {
+        animation: none;
+    }
+}
+
+h1, header p {
+    padding-left: 28px;
+}
+
+h1 {
+    align-self: stretch;
+    border-bottom: 1px solid var(--line);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 51px;
+}
+
+header .primary {
+    align-self: stretch;
+    border: 0;
+    padding: 0 20px;
+    font-size: 16px;
+}
+
+header p {
+    grid-area: 2 / 2;
+    font-size: 20px;
+}
+
+/* Spans the button's column, to not widen it */
+nav {
+    display: flex;
+    grid-area: 2 / 2 / auto / -1;
+    justify-self: end;
+    margin-right: var(--gutter);
+}
+
+nav a {
+    display: grid;
+    place-items: center;
+    min-height: 36px;
+    text-decoration: none;
+}
+
+nav a + a {
+    border-left: 0;
+}
+
+/* Calendar: one row per server, time goes right */
+
+main {
+    overflow-x: auto;
+    margin: 20px var(--gutter) 36px;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: var(--server-width) 1fr;
+    min-width: calc(var(--server-width) + var(--days) * var(--day-width));
+    margin-bottom: 12px;
+    background: var(--white);
+}
+
+.server {
+    display: grid;
+    align-content: center;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    padding: 18px 20px;
+    border-right: 1px solid var(--line);
+    background: var(--white);
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* The line with the days */
+.row.days {
+    margin-bottom: 4px;
+    background: var(--grey);
+}
+
+.days .server {
+    border-color: transparent;
+    background: var(--grey);
+}
+
+h2 {
+    margin-bottom: 4px;
+    color: var(--text);
+    font-size: 19px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.status::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--green);
+}
+
+.status.out::before {
+    background: var(--red);
+}
+
+.late {
+    color: var(--red-dark);
+    font-weight: 600;
+}
+
+.lane {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--days), 1fr);
+    min-height: 112px;
+    overflow: clip;
+}
+
+.days .lane {
+    min-height: 0;
+}
+
+.day {
+    padding: 12px 0 10px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.day b {
+    display: block;
+    width: 34px;
+    margin: 2px auto 0;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 34px;
+}
+
+.today b {
+    background: var(--red);
+    color: var(--white);
+    font-weight: 600;
+}
+
+.cell {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+
+.cell + .cell {
+    border-left: 1px solid var(--line);
+}
+
+.cell.weekend {
+    background: var(--weekend);
+}
+
+button.cell:hover {
+    background: var(--line);
+}
+
+.now {
+    position: absolute;
+    inset-block: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--black);
+    pointer-events: none;
+}
+
+/* Bookings: solid is certain, hatched may go on until marked as done, dark red is late.
+   Red has the server, light red is to come, outlined is done. */
+
+.bar {
+    --solid: var(--red-light);
+    --hatch: #f6c6c3;
+    --tint: #fef4f3;
+    container-type: inline-size;
+    position: absolute;
+    top: 24px;
+    bottom: 24px;
+    min-width: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+}
+
+.bar:hover {
+    background: none;
+    filter: brightness(0.94);
+}
+
+.bar:focus-visible, .cell:focus-visible {
+    outline-offset: -2px;
+}
+
+.bar.active {
+    --solid: var(--red);
+    --hatch: #ee7d77;
+    --tint: #fde6e4;
+    color: var(--white);
+}
+
+.bar.done {
+    color: var(--muted);
+}
+
+.bar::before {
+    content: "";
+    position: absolute;
+    inset: 0 1px;
+    background:
+        linear-gradient(to right, var(--solid) var(--certain), var(--red-dark) 0 var(--late), transparent 0),
+        repeating-linear-gradient(-45deg, var(--hatch) 0 1.5px, var(--tint) 1.5px 8px);
+    mask-image: linear-gradient(to right, #000 var(--late), rgb(0 0 0 / 30%));
+}
+
+.bar.done::before {
+    border: 1px solid #b4b8bf;
+    background: var(--white);
+    mask-image: none;
+}
+
+.bar span {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    padding: 0 12px;
+    white-space: nowrap;
+}
+
+.bar :is(b, small) {
+    display: block;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+}
+
+.bar b {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Beside the solid part. The hatching stops just around the words, to keep them readable. */
+.bar.name-on-hatch span {
+    isolation: isolate;
+    margin-left: var(--late);
+    padding-block: 12px;
+    color: var(--red-dark);
+}
+
+.bar.name-on-hatch :is(b, small) {
+    position: relative;
+    width: fit-content;
+    overflow: visible;
+}
+
+.bar.name-on-hatch :is(b, small)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 4px 0;
+    background: var(--tint);
+    box-shadow: 0 0 4px 4px var(--tint);
+}
+
+@container (max-width: 70px) {
+    .bar span {
+        display: none;
+    }
+}
+
+/* Too short for an outline */
+@container (max-width: 20px) {
+    .bar.done::before {
+        background: var(--muted);
+    }
+}
+
+/* Booking details and form */
+
+[popover], dialog {
+    width: min(420px, calc(100vw - 32px));
+    margin: auto;
+    padding: 24px;
+    border: 1px solid var(--line);
+    background: var(--white);
+    color: var(--text);
+    box-shadow: 0 20px 60px rgb(16 16 16 / 25%);
+}
+
+::backdrop {
+    background: rgb(16 16 16 / 30%);
+}
+
+h3 {
+    margin-bottom: 12px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+h3 span {
+    margin-left: 6px;
+    color: var(--muted);
+    font-weight: 400;
+}
+
+article p {
+    overflow-wrap: anywhere;
+}
+
+dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 20px;
+    margin: 16px 0;
+}
+
+dt, .note {
+    color: var(--muted);
+}
+
+.note {
+    margin-bottom: 16px;
+    font-size: 14px;
+}
+
+.error {
+    color: var(--red);
+    font-weight: 600;
+}
+
+.error::first-letter {
+    text-transform: uppercase;
+}
+
+.error:empty {
+    display: none;
+}
+
+article .error {
+    margin-top: 12px;
+}
+
+label {
+    display: block;
+    margin-bottom: 14px;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+label input, label select {
+    width: 100%;
+    margin-top: 4px;
+    color: var(--text);
+    font-size: 16px;
+}
+
+.pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 14px;
+}
+
+footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+@media (max-width: 700px) {
+    :root {
+        --server-width: 132px;
+    }
+
+    header {
+        grid-template: 52px 52px 60px / auto 1fr auto;
+    }
+
+    h1, header p {
+        padding-left: 14px;
+    }
+
+    h1 {
+        font-size: 16px;
+    }
+
+    header .primary {
+        padding: 0 14px;
+        font-size: 15px;
+    }
+
+    header p {
+        grid-area: 2 / 2 / auto / -1;
+        font-size: 16px;
+    }
+
+    nav {
+        grid-area: 3 / 1 / auto / -1;
+        justify-self: start;
+        margin-left: var(--gutter);
+    }
+
+    .server {
+        padding: 14px 12px;
+        font-size: 13px;
+    }
+
+    h2 {
+        font-size: 15px;
+    }
+}

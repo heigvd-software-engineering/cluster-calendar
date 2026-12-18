@@ -1,0 +1,11 @@
+# Servers that can be booked, who can book, and the images to choose from
+# servers: [server-1, server-2]
+# users: [alice, bob]
+# images: [debian-13, ubuntu-26.04]
+
+# Address users open in their browser
+# host: calendar.example.org
+ingressClassName: traefik
+
+# The volume holds the bookings
+storageClassName: nfs

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 224 224" fill="#fff" aria-hidden="true">
+    <path fill="#0f0f0f" d="M0 0h224v224H0z"/>
+    <path d="M49 56h9.5v21H92V56h10v50.5H92V85H58.5v21.5H49z"/>
+    <path d="M113 56h53v8.5h-43.5V77H161v8.5h-38.5V98H166v8.5h-53z"/>
+    <path class="i" d="M49 117h53v8.5H80v34h22v8H49v-8h21v-34H49z"/>
+    <path d="M161.4 133.4A23.2 23.2 0 1 0 162.4 148.5" fill="none" stroke="#fff" stroke-width="9"/>
+    <path d="M138 142h28v25.5h-7l-1-5.5-3-5 3-7h-20z"/>
+    <!-- Cut at the edge of the E, so that VD slides out from behind it -->
+    <svg x="168" y="50" width="56" height="28" viewBox="168 50 56 28">
+        <path class="vd" fill-rule="evenodd" d="M174.5 56h5l3 9 2.7-9h4.5l-5.5 15h-4.4zM192 56h7a7.5 7.5 0 0 1 0 15h-7zm4 4v7h3a3.5 3.5 0 0 0 0-7z"/>
+    </svg>
+</svg>

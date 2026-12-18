@@ -1,0 +1,28 @@
+<dialog id="book" aria-labelledby="book-title">
+    <form>
+        <h3 id="book-title">Book a server</h3>
+        <div class="pair">
+            <label>Server
+                <select name="server">{{range .Config.Servers}}<option>{{.}}</option>{{end}}</select>
+            </label>
+            <label>Who
+                <select name="username" required><option value="">Choose</option>{{range .Config.Users}}<option>{{.}}</option>{{end}}</select>
+            </label>
+            <label>From <input type="date" name="day" min="{{.Today}}" required></label>
+            <label>Time
+                <select name="time">{{range 24}}<option>{{printf "%02d:00" .}}</option>{{end}}</select>
+            </label>
+            <label>Expected end (optional) <input type="date" name="expected_end"></label>
+            <label>Image
+                <select name="image">{{range .Config.Images}}<option>{{.}}</option>{{end}}</select>
+            </label>
+        </div>
+        <label>What for <input name="purpose" maxlength="{{.MaxPurposeLength}}" autocomplete="off" required></label>
+        <p class="note">It stays booked until you mark it as done.</p>
+        <p class="error" role="alert"></p>
+        <footer>
+            <button type="button" data-close>Close</button>
+            <button class="primary">Book</button>
+        </footer>
+    </form>
+</dialog>
